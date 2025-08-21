@@ -1,0 +1,60 @@
+const { player_db } = require('../../models')
+console.log(player_db)
+
+
+exports.createplayer= async (req, res) => {
+  const { playerName,playerClub, playerCountry, playerWages } = req.body;
+  console.log(playerName, playerClub, playerCountry, playerWages);
+  try {
+    const newPlayer = await player_db.create({ playerName, playerClub, playerCountry, playerWages })
+    res.status(200).json({
+      message: "New player successfully created",
+      data: newPlayer
+    })
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "internal error",
+      error: error.message
+    });
+  }
+};
+
+exports.findall = async (req, res) => {
+  try {
+    const players = await player_db.findAll();
+    res.status(200).json(players);
+  } catch (error) {
+    res.status(500).json({ message: "internal error", error: error.message });
+  }
+};
+
+exports.findOne = async (req, res) => {
+  try {
+    const player = await player_db.findByPk(req.params.id);
+    if (!player) return res.status(404).json({ message: "Player not found" });
+    res.status(200).json(player);
+  } catch (error) {
+    res.status(500).json({ message: "internal error", error: error.message });
+  }
+};
+
+exports.update = async (req, res) => {
+  try {
+    const [updated] = await player_db.update(req.body, { where: { id: req.params.id } });
+    if (!updated) return res.status(404).json({ message: "Player not found" });
+    res.status(200).json({ message: "Player updated" });
+  } catch (error) {
+    res.status(500).json({ message: "internal error", error: error.message });
+  }
+};
+
+exports.deleteOneplayer = async (req, res) => {
+  try {
+    const deleted = await player_db.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ message: "Player not found" });
+    res.status(200).json({ message: "Player deleted" });
+  } catch (error) {
+    res.status(500).json({ message: "internal error", error: error.message });
+  }
+};

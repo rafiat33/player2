@@ -1,0 +1,24 @@
+const { playerScore } = require('../models')
+console.log(playerScore)
+
+
+exports.playerScore= async (req, res) => {
+  try{
+    const { goals,redcard,yellowcard,assist } = req.body;
+  console.log(goals,redcard,yellowcard,assist);
+  
+    
+    const {playerid} = req.params
+    const newPlayer = await playerScore.create({ playerid,goals, redcard, yellowcard, assist})
+    res.status(200).json({
+      message: "New score successfully created",
+      data: newPlayer
+    })
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "internal error",
+      error: error.message
+    });
+  }
+};
